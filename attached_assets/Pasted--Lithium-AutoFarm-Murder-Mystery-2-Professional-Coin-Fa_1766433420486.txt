@@ -1,0 +1,910 @@
+-- Lithium AutoFarm -- Murder Mystery 2 Professional Coin Farmer -- Version 1.0
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualUser = game:GetService("VirtualUser")
+local workspace = game:GetService("Workspace")
+local StarterGui = game:GetService("StarterGui")
+local player = Players.LocalPlayer
+
+-- Remove old GUI if it exists
+if player.PlayerGui:FindFirstChild("LithiumGUI") then
+    player.PlayerGui.LithiumGUI:Destroy()
+end
+
+
+local autoFarmEnabled = false
+local autoResetEnabled = false
+local antiAFKEnabled = false
+local antiLagEnabled = false
+local noAnimationsEnabled = false
+local farmSpeed = 20
+
+-- Lithium Colors (Futuristic Green)
+local LITHIUM_GREEN = Color3.fromRGB(0, 255, 150)
+local LITHIUM_DARK = Color3.fromRGB(10, 20, 15)
+local LITHIUM_DARKER = Color3.fromRGB(5, 10, 8)
+local LITHIUM_ACCENT = Color3.fromRGB(0, 200, 120)
+local LITHIUM_LIGHT = Color3.fromRGB(50, 255, 180)
+
+-- Create main ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LithiumGUI"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true -- This ensures it covers the entire screen including top bar
+
+-- ==================== LOADING SCREEN ====================
+local LoadingScreen = Instance.new("Frame")
+LoadingScreen.Name = "LoadingScreen"
+LoadingScreen.Parent = ScreenGui
+LoadingScreen.BackgroundColor3 = LITHIUM_DARKER
+LoadingScreen.BorderSizePixel = 0
+LoadingScreen.Position = UDim2.new(0, 0, 0, 0)
+LoadingScreen.Size = UDim2.new(1, 0, 1, 0)
+LoadingScreen.ZIndex = 1000 -- Higher ZIndex to ensure it's on top
+LoadingScreen.Active = true
+
+-- Black overlay to ensure full coverage
+local BlackOverlay = Instance.new("Frame")
+BlackOverlay.Parent = LoadingScreen
+BlackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+BlackOverlay.BorderSizePixel = 0
+BlackOverlay.Size = UDim2.new(1, 0, 1, 0)
+BlackOverlay.ZIndex = 999
+
+-- Futuristic overlay effect
+local Overlay = Instance.new("Frame")
+Overlay.Parent = LoadingScreen
+Overlay.BackgroundColor3 = LITHIUM_GREEN
+Overlay.BackgroundTransparency = 0.95
+Overlay.BorderSizePixel = 0
+Overlay.Size = UDim2.new(1, 0, 1, 0)
+Overlay.ZIndex = 1001
+
+-- Lithium Logo
+local LogoLabel = Instance.new("TextLabel")
+LogoLabel.Parent = LoadingScreen
+LogoLabel.BackgroundTransparency = 1
+LogoLabel.Position = UDim2.new(0.5, 0, 0.35, 0)
+LogoLabel.Size = UDim2.new(0, 400, 0, 100)
+LogoLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+LogoLabel.Font = Enum.Font.GothamBold
+LogoLabel.Text = "LITHIUM"
+LogoLabel.TextColor3 = LITHIUM_GREEN
+LogoLabel.TextSize = 80
+LogoLabel.TextStrokeTransparency = 0.5
+LogoLabel.TextStrokeColor3 = LITHIUM_DARK
+LogoLabel.ZIndex = 1002
+
+-- Glow effect on logo
+local LogoGlow = Instance.new("ImageLabel")
+LogoGlow.Parent = LogoLabel
+LogoGlow.BackgroundTransparency = 1
+LogoGlow.Position = UDim2.new(0.5, 0, 0.5, 0)
+LogoGlow.Size = UDim2.new(1.5, 0, 1.5, 0)
+LogoGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+LogoGlow.Image = "rbxasset://textures/ui/GuiImagePlaceholder.png"
+LogoGlow.ImageColor3 = LITHIUM_GREEN
+LogoGlow.ImageTransparency = 0.7
+LogoGlow.ZIndex = 1001
+
+-- "Bypassing Anti-Cheat" text
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Parent = LoadingScreen
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+StatusLabel.Size = UDim2.new(0, 400, 0, 40)
+StatusLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.Text = "Bypassing Anti-Cheat..."
+StatusLabel.TextColor3 = LITHIUM_LIGHT
+StatusLabel.TextSize = 20
+StatusLabel.ZIndex = 1002
+
+-- Progress bar container
+local BarContainer = Instance.new("Frame")
+BarContainer.Parent = LoadingScreen
+BarContainer.BackgroundColor3 = LITHIUM_DARK
+BarContainer.BorderSizePixel = 0
+BarContainer.Position = UDim2.new(0.5, 0, 0.58, 0)
+BarContainer.Size = UDim2.new(0, 500, 0, 30)
+BarContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+BarContainer.ZIndex = 1002
+
+local BarCorner = Instance.new("UICorner")
+BarCorner.Parent = BarContainer
+BarCorner.CornerRadius = UDim.new(0, 15)
+
+local BarBorder = Instance.new("UIStroke")
+BarBorder.Parent = BarContainer
+BarBorder.Color = LITHIUM_GREEN
+BarBorder.Thickness = 2
+BarBorder.Transparency = 0.3
+
+-- Progress bar
+local ProgressBar = Instance.new("Frame")
+ProgressBar.Parent = BarContainer
+ProgressBar.BackgroundColor3 = LITHIUM_GREEN
+ProgressBar.BorderSizePixel = 0
+ProgressBar.Position = UDim2.new(0, 0, 0, 0)
+ProgressBar.Size = UDim2.new(0, 0, 1, 0)
+ProgressBar.ZIndex = 1003
+
+local ProgressCorner = Instance.new("UICorner")
+ProgressCorner.Parent = ProgressBar
+ProgressCorner.CornerRadius = UDim.new(0, 15)
+
+-- Glow effect on bar
+local ProgressGlow = Instance.new("Frame")
+ProgressGlow.Parent = ProgressBar
+ProgressGlow.BackgroundColor3 = LITHIUM_LIGHT
+ProgressGlow.BackgroundTransparency = 0.5
+ProgressGlow.BorderSizePixel = 0
+ProgressGlow.Size = UDim2.new(1, 0, 0.3, 0)
+ProgressGlow.Position = UDim2.new(0, 0, 0, 0)
+ProgressGlow.ZIndex = 1004
+
+local GlowCorner = Instance.new("UICorner")
+GlowCorner.Parent = ProgressGlow
+GlowCorner.CornerRadius = UDim.new(0, 15)
+
+-- Percentage label
+local PercentLabel = Instance.new("TextLabel")
+PercentLabel.Parent = BarContainer
+PercentLabel.BackgroundTransparency = 1
+PercentLabel.Size = UDim2.new(1, 0, 1, 0)
+PercentLabel.Font = Enum.Font.GothamBold
+PercentLabel.Text = "0%"
+PercentLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+PercentLabel.TextSize = 16
+PercentLabel.ZIndex = 1005
+
+-- Loading animation
+task.spawn(function()
+    local duration = 4
+    local steps = 100
+    local stepTime = duration / steps
+    
+    for i = 0, steps do
+        local progress = i / steps
+        ProgressBar:TweenSize(
+            UDim2.new(progress, 0, 1, 0),
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Linear,
+            stepTime,
+            true
+        )
+        PercentLabel.Text = math.floor(progress * 100) .. "%"
+        
+        -- Change text during loading
+        if progress < 0.25 then
+            StatusLabel.Text = "Initializing Lithium..."
+        elseif progress < 0.5 then
+            StatusLabel.Text = "Bypassing Anti-Cheat..."
+        elseif progress < 0.75 then
+            StatusLabel.Text = "Loading Core Modules..."
+        elseif progress < 0.95 then
+            StatusLabel.Text = "Finalizing Setup..."
+        else
+            StatusLabel.Text = "Ready to Launch!"
+        end
+        
+        task.wait(stepTime)
+    end
+    
+    -- Smooth fade out of loading screen
+    task.wait(0.5)
+    
+    -- Fade out all elements
+    for _, child in pairs(LoadingScreen:GetDescendants()) do
+        if child:IsA("TextLabel") then
+            TweenService:Create(child, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+        elseif child:IsA("Frame") and child ~= LoadingScreen then
+            TweenService:Create(child, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
+        elseif child:IsA("UIStroke") then
+            TweenService:Create(child, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
+        end
+    end
+    
+    -- Fade out main screen
+    local fadeOut = TweenService:Create(LoadingScreen, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
+    fadeOut:Play()
+    fadeOut.Completed:Wait()
+    LoadingScreen:Destroy()
+end)
+
+-- ==================== MAIN GUI ====================
+
+-- Open/Close Button
+local OpenCloseButton = Instance.new("TextButton")
+OpenCloseButton.Name = "OpenCloseButton"
+OpenCloseButton.Parent = ScreenGui
+OpenCloseButton.BackgroundColor3 = LITHIUM_DARK
+OpenCloseButton.BorderSizePixel = 0
+OpenCloseButton.Position = UDim2.new(0, 10, 0, 10)
+OpenCloseButton.Size = UDim2.new(0, 120, 0, 45)
+OpenCloseButton.Font = Enum.Font.GothamBold
+OpenCloseButton.Text = "LITHIUM"
+OpenCloseButton.TextColor3 = LITHIUM_GREEN
+OpenCloseButton.TextSize = 16
+
+local OpenBtnCorner = Instance.new("UICorner")
+OpenBtnCorner.Parent = OpenCloseButton
+OpenBtnCorner.CornerRadius = UDim.new(0, 8)
+
+local OpenBtnStroke = Instance.new("UIStroke")
+OpenBtnStroke.Parent = OpenCloseButton
+OpenBtnStroke.Color = LITHIUM_GREEN
+OpenBtnStroke.Thickness = 2
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = LITHIUM_DARKER
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.Size = UDim2.new(0, 650, 0, 400)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Visible = false
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.Parent = MainFrame
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Parent = MainFrame
+MainStroke.Color = LITHIUM_GREEN
+MainStroke.Thickness = 3
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Parent = MainFrame
+Header.BackgroundColor3 = LITHIUM_DARK
+Header.BorderSizePixel = 0
+Header.Size = UDim2.new(1, 0, 0, 60)
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.Parent = Header
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+
+local HeaderTitle = Instance.new("TextLabel")
+HeaderTitle.Parent = Header
+HeaderTitle.BackgroundTransparency = 1
+HeaderTitle.Position = UDim2.new(0, 20, 0, 0)
+HeaderTitle.Size = UDim2.new(0, 300, 1, 0)
+HeaderTitle.Font = Enum.Font.GothamBold
+HeaderTitle.Text = "LITHIUM"
+HeaderTitle.TextColor3 = LITHIUM_GREEN
+HeaderTitle.TextSize = 28
+HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local HeaderSubtitle = Instance.new("TextLabel")
+HeaderSubtitle.Parent = Header
+HeaderSubtitle.BackgroundTransparency = 1
+HeaderSubtitle.Position = UDim2.new(0, 20, 0, 35)
+HeaderSubtitle.Size = UDim2.new(0, 300, 0, 20)
+HeaderSubtitle.Font = Enum.Font.Gotham
+HeaderSubtitle.Text = "Murder Mystery 2 | Coin Farmer"
+HeaderSubtitle.TextColor3 = LITHIUM_ACCENT
+HeaderSubtitle.TextSize = 12
+HeaderSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Sidebar menu
+local Sidebar = Instance.new("Frame")
+Sidebar.Parent = MainFrame
+Sidebar.BackgroundColor3 = LITHIUM_DARK
+Sidebar.BorderSizePixel = 0
+Sidebar.Position = UDim2.new(0, 0, 0, 70)
+Sidebar.Size = UDim2.new(0, 180, 0, 330)
+
+local SidebarCorner = Instance.new("UICorner")
+SidebarCorner.Parent = Sidebar
+SidebarCorner.CornerRadius = UDim.new(0, 12)
+
+-- Menu buttons
+local function createMenuButton(text, position, parent)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.BackgroundColor3 = LITHIUM_DARKER
+    btn.BorderSizePixel = 0
+    btn.Position = UDim2.new(0, 10, 0, position)
+    btn.Size = UDim2.new(0, 160, 0, 45)
+    btn.Font = Enum.Font.GothamBold
+    btn.Text = text
+    btn.TextColor3 = LITHIUM_LIGHT
+    btn.TextSize = 14
+    
+    local corner = Instance.new("UICorner")
+    corner.Parent = btn
+    corner.CornerRadius = UDim.new(0, 8)
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Parent = btn
+    stroke.Color = LITHIUM_GREEN
+    stroke.Thickness = 0
+    stroke.Transparency = 1
+    
+    btn.MouseEnter:Connect(function()
+        btn.BackgroundColor3 = LITHIUM_DARK
+        stroke.Transparency = 0
+    end)
+    
+    btn.MouseLeave:Connect(function()
+        btn.BackgroundColor3 = LITHIUM_DARKER
+        stroke.Transparency = 1
+    end)
+    
+    return btn
+end
+
+local MainButton = createMenuButton("MAIN", 10, Sidebar)
+local SettingsButton = createMenuButton("SETTINGS", 65, Sidebar)
+local AntiAfkButton = createMenuButton("ANTI-AFK", 120, Sidebar)
+local PerformanceButton = createMenuButton("PERFORMANCE", 175, Sidebar)
+
+-- Content Area
+local ContentArea = Instance.new("Frame")
+ContentArea.Parent = MainFrame
+ContentArea.BackgroundTransparency = 1
+ContentArea.Position = UDim2.new(0, 190, 0, 70)
+ContentArea.Size = UDim2.new(0, 450, 0, 320)
+
+-- Main Content
+local MainContent = Instance.new("Frame")
+MainContent.Name = "MainContent"
+MainContent.Parent = ContentArea
+MainContent.BackgroundTransparency = 1
+MainContent.Size = UDim2.new(1, 0, 1, 0)
+MainContent.Visible = true
+
+local function createToggle(text, position, parent)
+    local container = Instance.new("Frame")
+    container.Parent = parent
+    container.BackgroundColor3 = LITHIUM_DARK
+    container.BorderSizePixel = 0
+    container.Position = UDim2.new(0, 0, 0, position)
+    container.Size = UDim2.new(1, -20, 0, 60)
+    
+    local corner = Instance.new("UICorner")
+    corner.Parent = container
+    corner.CornerRadius = UDim.new(0, 10)
+    
+    local label = Instance.new("TextLabel")
+    label.Parent = container
+    label.BackgroundTransparency = 1
+    label.Position = UDim2.new(0, 15, 0, 0)
+    label.Size = UDim2.new(0, 300, 1, 0)
+    label.Font = Enum.Font.GothamBold
+    label.Text = text
+    label.TextColor3 = LITHIUM_LIGHT
+    label.TextSize = 16
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local toggle = Instance.new("TextButton")
+    toggle.Parent = container
+    toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    toggle.BorderSizePixel = 0
+    toggle.Position = UDim2.new(1, -70, 0.5, 0)
+    toggle.Size = UDim2.new(0, 50, 0, 26)
+    toggle.AnchorPoint = Vector2.new(0, 0.5)
+    toggle.Text = ""
+    
+    local toggleCorner = Instance.new("UICorner")
+    toggleCorner.Parent = toggle
+    toggleCorner.CornerRadius = UDim.new(1, 0)
+    
+    local indicator = Instance.new("Frame")
+    indicator.Parent = toggle
+    indicator.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+    indicator.BorderSizePixel = 0
+    indicator.Position = UDim2.new(0, 3, 0.5, 0)
+    indicator.Size = UDim2.new(0, 20, 0, 20)
+    indicator.AnchorPoint = Vector2.new(0, 0.5)
+    
+    local indicatorCorner = Instance.new("UICorner")
+    indicatorCorner.Parent = indicator
+    indicatorCorner.CornerRadius = UDim.new(1, 0)
+    
+    return toggle, indicator, container
+end
+
+local AutoFarmToggle, AutoFarmIndicator = createToggle("Auto Farm Coins", 10, MainContent)
+local AutoResetToggle, AutoResetIndicator = createToggle("Auto Reset", 80, MainContent)
+
+-- Speed Setting
+local SpeedContainer = Instance.new("Frame")
+SpeedContainer.Parent = MainContent
+SpeedContainer.BackgroundColor3 = LITHIUM_DARK
+SpeedContainer.BorderSizePixel = 0
+SpeedContainer.Position = UDim2.new(0, 0, 0, 150)
+SpeedContainer.Size = UDim2.new(1, -20, 0, 60)
+
+local SpeedCorner = Instance.new("UICorner")
+SpeedCorner.Parent = SpeedContainer
+SpeedCorner.CornerRadius = UDim.new(0, 10)
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Parent = SpeedContainer
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Position = UDim2.new(0, 15, 0, 0)
+SpeedLabel.Size = UDim2.new(0, 200, 1, 0)
+SpeedLabel.Font = Enum.Font.GothamBold
+SpeedLabel.Text = "Farm Speed"
+SpeedLabel.TextColor3 = LITHIUM_LIGHT
+SpeedLabel.TextSize = 16
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SpeedBox = Instance.new("TextBox")
+SpeedBox.Parent = SpeedContainer
+SpeedBox.BackgroundColor3 = LITHIUM_DARKER
+SpeedBox.BorderSizePixel = 0
+SpeedBox.Position = UDim2.new(1, -90, 0.5, 0)
+SpeedBox.Size = UDim2.new(0, 70, 0, 35)
+SpeedBox.AnchorPoint = Vector2.new(0, 0.5)
+SpeedBox.Font = Enum.Font.GothamBold
+SpeedBox.Text = tostring(farmSpeed)
+SpeedBox.TextColor3 = LITHIUM_GREEN
+SpeedBox.TextSize = 16
+SpeedBox.PlaceholderText = "20"
+
+local SpeedBoxCorner = Instance.new("UICorner")
+SpeedBoxCorner.Parent = SpeedBox
+SpeedBoxCorner.CornerRadius = UDim.new(0, 8)
+
+local SpeedBoxStroke = Instance.new("UIStroke")
+SpeedBoxStroke.Parent = SpeedBox
+SpeedBoxStroke.Color = LITHIUM_GREEN
+SpeedBoxStroke.Thickness = 2
+
+-- Anti-AFK Content
+local AntiAfkContent = Instance.new("Frame")
+AntiAfkContent.Name = "AntiAfkContent"
+AntiAfkContent.Parent = ContentArea
+AntiAfkContent.BackgroundTransparency = 1
+AntiAfkContent.Size = UDim2.new(1, 0, 1, 0)
+AntiAfkContent.Visible = false
+
+local AntiAfkToggle, AntiAfkIndicator = createToggle("Anti-AFK Protection", 10, AntiAfkContent)
+
+local AntiAfkInfo = Instance.new("TextLabel")
+AntiAfkInfo.Parent = AntiAfkContent
+AntiAfkInfo.BackgroundColor3 = LITHIUM_DARK
+AntiAfkInfo.BorderSizePixel = 0
+AntiAfkInfo.Position = UDim2.new(0, 0, 0, 80)
+AntiAfkInfo.Size = UDim2.new(1, -20, 0, 100)
+AntiAfkInfo.Font = Enum.Font.Gotham
+AntiAfkInfo.Text = "Anti-AFK will prevent you from being kicked\nfor inactivity while farming.\n\nKeep this enabled for extended farming sessions."
+AntiAfkInfo.TextColor3 = LITHIUM_ACCENT
+AntiAfkInfo.TextSize = 14
+AntiAfkInfo.TextWrapped = true
+AntiAfkInfo.TextYAlignment = Enum.TextYAlignment.Top
+
+local AntiAfkInfoCorner = Instance.new("UICorner")
+AntiAfkInfoCorner.Parent = AntiAfkInfo
+AntiAfkInfoCorner.CornerRadius = UDim.new(0, 10)
+
+-- Performance Content
+local PerformanceContent = Instance.new("Frame")
+PerformanceContent.Name = "PerformanceContent"
+PerformanceContent.Parent = ContentArea
+PerformanceContent.BackgroundTransparency = 1
+PerformanceContent.Size = UDim2.new(1, 0, 1, 0)
+PerformanceContent.Visible = false
+
+local AntiLagToggle, AntiLagIndicator = createToggle("Anti-Lag Mode", 10, PerformanceContent)
+local NoAnimationsToggle, NoAnimationsIndicator = createToggle("No Animations", 80, PerformanceContent)
+
+local PerformanceInfo = Instance.new("TextLabel")
+PerformanceInfo.Parent = PerformanceContent
+PerformanceInfo.BackgroundColor3 = LITHIUM_DARK
+PerformanceInfo.BorderSizePixel = 0
+PerformanceInfo.Position = UDim2.new(0, 0, 0, 150)
+PerformanceInfo.Size = UDim2.new(1, -20, 0, 120)
+PerformanceInfo.Font = Enum.Font.Gotham
+PerformanceInfo.Text = "Anti-Lag Mode disables textures and debris to improve performance.\n\nNo Animations disables all character animations (idle, walk, run, etc.) for smoother gameplay."
+PerformanceInfo.TextColor3 = LITHIUM_ACCENT
+PerformanceInfo.TextSize = 14
+PerformanceInfo.TextWrapped = true
+PerformanceInfo.TextYAlignment = Enum.TextYAlignment.Top
+
+local PerformanceInfoCorner = Instance.new("UICorner")
+PerformanceInfoCorner.Parent = PerformanceInfo
+PerformanceInfoCorner.CornerRadius = UDim.new(0, 10)
+
+-- ==================== FUNCTIONS ====================
+local CoinCollected = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Gameplay"):WaitForChild("CoinCollected")
+local RoundStart = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Gameplay"):WaitForChild("RoundStart")
+local RoundEnd = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Gameplay"):WaitForChild("RoundEndFade")
+
+local farming = false
+local bag_full = false
+local resetting = false
+local start_position = nil
+local noAnimConnection = nil
+
+local function enableAntiAFK()
+    player.Idled:Connect(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end)
+end
+
+-- Anti-Lag Functions
+local function enableAntiLag()
+    -- Set quality level to minimum
+    settings().Rendering.QualityLevel = 1
+    
+    -- Disable shadows
+    game.Lighting.GlobalShadows = false
+    game.Lighting.FogEnd = 100000
+    game.Lighting.FogStart = 0
+    
+    -- Disable particles and other effects
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") or obj:IsA("PointLight") then
+            obj.Enabled = false
+        end
+    end
+    
+    -- Set all parts to plastic and remove reflectance
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            obj.Material = Enum.Material.Plastic
+            obj.Reflectance = 0
+        end
+    end
+    
+    -- Remove textures
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            obj.Transparency = 1
+        end
+    end
+    
+    print("[LITHIUM] Anti-Lag enabled")
+end
+
+local function disableAntiLag()
+    -- Reset quality level
+    settings().Rendering.QualityLevel = 10
+    
+    -- Re-enable shadows
+    game.Lighting.GlobalShadows = true
+    
+    -- Re-enable particles and other effects
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") or obj:IsA("PointLight") then
+            obj.Enabled = true
+        end
+    end
+    
+    -- Restore textures
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            obj.Transparency = 0
+        end
+    end
+    
+    print("[LITHIUM] Anti-Lag disabled")
+end
+
+-- No Animations Functions - IMPROVED VERSION
+local function enableNoAnimations()
+    local character = player.Character or player.CharacterAdded:Wait()
+    
+    -- Wait for humanoid
+    local humanoid = character:WaitForChild("Humanoid")
+    
+    -- Disable all animations
+    if humanoid:FindFirstChild("Animator") then
+        local animator = humanoid.Animator
+        
+        -- Stop all currently playing animations
+        for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+            track:Stop()
+            track:Destroy()
+        end
+        
+        -- Create a connection to continuously stop animations
+        noAnimConnection = RunService.Heartbeat:Connect(function()
+            for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+                track:Stop(0)
+                track:Destroy()
+            end
+        end)
+        
+        -- Disable animation played event
+        humanoid.AnimationPlayed:Connect(function(animationTrack)
+            animationTrack:Stop(0)
+            animationTrack:Destroy()
+        end)
+    end
+    
+    -- Set animation speed to 0
+    for _, anim in pairs(humanoid:GetDescendants()) do
+        if anim:IsA("Animation") then
+            anim.AnimationId = ""
+        end
+    end
+    
+    -- Create a script to handle new characters
+    player.CharacterAdded:Connect(function(newCharacter)
+        task.wait(1) -- Wait for character to load
+        if noAnimationsEnabled then
+            enableNoAnimations()
+        end
+    end)
+    
+    print("[LITHIUM] No Animations enabled")
+end
+
+local function disableNoAnimations()
+    -- Disconnect the heartbeat connection
+    if noAnimConnection then
+        noAnimConnection:Disconnect()
+        noAnimConnection = nil
+    end
+    
+    print("[LITHIUM] No Animations disabled")
+end
+
+local function getCharacter()
+    return player.Character or player.CharacterAdded:Wait()
+end
+
+local function getHRP()
+    return getCharacter():WaitForChild("HumanoidRootPart")
+end
+
+CoinCollected.OnClientEvent:Connect(function(_, current, max)
+    if current == max and not resetting and autoResetEnabled then
+        resetting = true
+        bag_full = true
+        
+        local hrp = getHRP()
+        if start_position then
+            local tween = TweenService:Create(hrp, TweenInfo.new(2, Enum.EasingStyle.Linear), {CFrame = start_position})
+            tween:Play()
+            tween.Completed:Wait()
+        end
+        
+        task.wait(0.5)
+        player.Character.Humanoid.Health = 0
+        player.CharacterAdded:Wait()
+        task.wait(1.5)
+        
+        resetting = false
+        bag_full = false
+    end
+end)
+
+RoundStart.OnClientEvent:Connect(function()
+    farming = true
+    start_position = getHRP().CFrame
+end)
+
+RoundEnd.OnClientEvent:Connect(function()
+    farming = false
+end)
+
+local function get_nearest_coin()
+    local hrp = getHRP()
+    local closest, dist = nil, math.huge
+    
+    for _, m in pairs(workspace:GetChildren()) do
+        if m:FindFirstChild("CoinContainer") then
+            for _, coin in pairs(m.CoinContainer:GetChildren()) do
+                if coin:IsA("BasePart") and coin:FindFirstChild("TouchInterest") then
+                    local d = (hrp.Position - coin.Position).Magnitude
+                    if d < dist then
+                        closest, dist = coin, d
+                    end
+                end
+            end
+        end
+    end
+    
+    return closest, dist
+end
+
+task.spawn(function()
+    while true do
+        if autoFarmEnabled and farming and not bag_full then
+            local coin, dist = get_nearest_coin()
+            if coin then
+                local hrp = getHRP()
+                if dist > 150 then
+                    hrp.CFrame = coin.CFrame
+                else
+                    local tween = TweenService:Create(hrp, TweenInfo.new(dist / farmSpeed, Enum.EasingStyle.Linear), {CFrame = coin.CFrame})
+                    tween:Play()
+                    
+                    repeat task.wait()
+                    until not coin:FindFirstChild("TouchInterest") or not farming or not autoFarmEnabled
+                    
+                    tween:Cancel()
+                end
+            end
+        end
+        task.wait(0.2)
+    end
+end)
+
+-- ==================== INTERACTIONS ====================
+
+-- Dragging
+local dragging = false
+local dragStart, startPos
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then
+            local delta = input.Position - dragStart
+            MainFrame.Position = UDim2.new(
+                startPos.X.Scale, startPos.X.Offset + delta.X,
+                startPos.Y.Scale, startPos.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+-- Function to toggle GUI visibility
+local function toggleGUI()
+    isOpen = not isOpen
+    MainFrame.Visible = isOpen
+    
+    if isOpen then
+        OpenCloseButton.Text = "CLOSE"
+        -- Show notification
+        StarterGui:SetCore("ChatMakeSystemMessage", {
+            Text = "[LITHIUM] GUI Opened - Press T to toggle";
+            Color = Color3.fromRGB(0, 255, 150);
+            Font = Enum.Font.GothamBold;
+        })
+    else
+        OpenCloseButton.Text = "LITHIUM"
+        -- Show notification
+        StarterGui:SetCore("ChatMakeSystemMessage", {
+            Text = "[LITHIUM] GUI Closed - Press T to toggle";
+            Color = Color3.fromRGB(0, 255, 150);
+            Font = Enum.Font.GothamBold;
+        })
+    end
+end
+
+-- T key toggle
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.T then
+        toggleGUI()
+    end
+end)
+
+-- Open/Close
+local isOpen = false
+OpenCloseButton.MouseButton1Click:Connect(function()
+    toggleGUI()
+end)
+
+-- Menu Navigation
+MainButton.MouseButton1Click:Connect(function()
+    MainContent.Visible = true
+    AntiAfkContent.Visible = false
+    PerformanceContent.Visible = false
+end)
+
+AntiAfkButton.MouseButton1Click:Connect(function()
+    MainContent.Visible = false
+    AntiAfkContent.Visible = true
+    PerformanceContent.Visible = false
+end)
+
+PerformanceButton.MouseButton1Click:Connect(function()
+    MainContent.Visible = false
+    AntiAfkContent.Visible = false
+    PerformanceContent.Visible = true
+end)
+
+-- Toggle Functions
+local function updateToggle(toggle, indicator, enabled)
+    if enabled then
+        toggle.BackgroundColor3 = LITHIUM_GREEN
+        indicator.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        TweenService:Create(indicator, TweenInfo.new(0.2), {Position = UDim2.new(1, -23, 0.5, 0)}):Play()
+    else
+        toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        indicator.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+        TweenService:Create(indicator, TweenInfo.new(0.2), {Position = UDim2.new(0, 3, 0.5, 0)}):Play()
+    end
+end
+
+AutoFarmToggle.MouseButton1Click:Connect(function()
+    autoFarmEnabled = not autoFarmEnabled
+    updateToggle(AutoFarmToggle, AutoFarmIndicator, autoFarmEnabled)
+    print("[LITHIUM] AutoFarm:", autoFarmEnabled and "ENABLED" or "DISABLED")
+end)
+
+AutoResetToggle.MouseButton1Click:Connect(function()
+    autoResetEnabled = not autoResetEnabled
+    updateToggle(AutoResetToggle, AutoResetIndicator, autoResetEnabled)
+    print("[LITHIUM] Auto Reset:", autoResetEnabled and "ENABLED" or "DISABLED")
+end)
+
+AntiAfkToggle.MouseButton1Click:Connect(function()
+    antiAFKEnabled = not antiAFKEnabled
+    updateToggle(AntiAfkToggle, AntiAfkIndicator, antiAFKEnabled)
+    
+    if antiAFKEnabled then
+        enableAntiAFK()
+    end
+    
+    print("[LITHIUM] Anti-AFK:", antiAFKEnabled and "ENABLED" or "DISABLED")
+end)
+
+AntiLagToggle.MouseButton1Click:Connect(function()
+    antiLagEnabled = not antiLagEnabled
+    updateToggle(AntiLagToggle, AntiLagIndicator, antiLagEnabled)
+    
+    if antiLagEnabled then
+        enableAntiLag()
+    else
+        disableAntiLag()
+    end
+    
+    print("[LITHIUM] Anti-Lag:", antiLagEnabled and "ENABLED" or "DISABLED")
+end)
+
+NoAnimationsToggle.MouseButton1Click:Connect(function()
+    noAnimationsEnabled = not noAnimationsEnabled
+    updateToggle(NoAnimationsToggle, NoAnimationsIndicator, noAnimationsEnabled)
+    
+    if noAnimationsEnabled then
+        enableNoAnimations()
+    else
+        disableNoAnimations()
+    end
+    
+    print("[LITHIUM] No Animations:", noAnimationsEnabled and "ENABLED" or "DISABLED")
+end)
+
+-- Speed Box
+SpeedBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        local newSpeed = tonumber(SpeedBox.Text)
+        if newSpeed and newSpeed >= 5 and newSpeed <= 100 then
+            farmSpeed = newSpeed
+            SpeedBox.Text = tostring(farmSpeed)
+            print("[LITHIUM] Farm Speed set to:", farmSpeed)
+        else
+            SpeedBox.Text = tostring(farmSpeed)
+        end
+    end
+end)
+
+-- Initial notification
+task.wait(5) -- Wait for loading screen to finish
+StarterGui:SetCore("ChatMakeSystemMessage", {
+    Text = "[LITHIUM] Script loaded successfully! Press T to toggle GUI.";
+    Color = Color3.fromRGB(0, 255, 150);
+    Font = Enum.Font.GothamBold;
+})
+
+print("[LITHIUM] AutoFarm loaded successfully!")

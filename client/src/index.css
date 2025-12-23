@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --lithium-green: 155 100% 50%; /* #00FF96 */
+  --lithium-dark: 150 33% 6%;    /* #0A140F */
+  --lithium-dark-lighter: 150 20% 10%; 
+
+  --background: 150 33% 6%;
+  --foreground: 155 100% 95%;
+
+  --card: 150 20% 8%;
+  --card-foreground: 155 100% 95%;
+  --popover: 150 33% 6%;
+  --popover-foreground: 155 100% 95%;
+
+  --primary: 155 100% 50%;
+  --primary-foreground: 150 33% 6%;
+
+  --secondary: 150 20% 12%;
+  --secondary-foreground: 155 100% 50%;
+
+  --muted: 150 20% 12%;
+  --muted-foreground: 150 10% 60%;
+
+  --accent: 150 25% 15%;
+  --accent-foreground: 155 100% 50%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 150 20% 15%;
+  --input: 150 20% 15%;
+  --ring: 155 100% 50%;
+
+  --radius: 0.25rem;
+  
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Rajdhani', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary font-mono;
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(0, 255, 150, 0.05) 0%, transparent 50%),
+      linear-gradient(rgba(0, 255, 150, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 150, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-bold tracking-wide uppercase;
+  }
+}
+
+@layer utilities {
+  .text-neon {
+    text-shadow: 0 0 10px rgba(0, 255, 150, 0.5), 0 0 20px rgba(0, 255, 150, 0.3);
+  }
+  
+  .border-neon {
+    box-shadow: 0 0 10px rgba(0, 255, 150, 0.2), inset 0 0 10px rgba(0, 255, 150, 0.1);
+  }
+
+  .glow-hover {
+    @apply transition-all duration-300;
+  }
+  
+  .glow-hover:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 150, 0.4);
+    @apply border-primary/80;
+  }
+
+  /* Scanline effect */
+  .scanlines::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 2;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+  }
+}
